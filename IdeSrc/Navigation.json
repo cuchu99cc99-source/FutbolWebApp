@@ -2,10 +2,10 @@
    "Projects": [
      {
        "nZoom": 0.4,
-       "nPositionX": 1232.5,
-       "nPositionY": -637.5,
-       "nWidth": 3552.5,
-       "nHeight": 2232.5,
+       "nPositionX": 1234.50012207,
+       "nPositionY": -39.49996948,
+       "nWidth": 3552.49987793,
+       "nHeight": 2232.49972534,
        "sProject": "WebApp.src",
        "bShowWebApp": false,
        "bShowHidden": false,
@@ -63,6 +63,18 @@
            "Position": {
              "sX": "2252,75009155",
              "sY": "283,75"
+           },
+           "TabColor": {
+             "sColorDM": "#052713",
+             "sColorLM": "#D1F3E0"
+           },
+           "bHidden": false
+         },
+         {
+           "Name": "oSelectJugadorPosicion",
+           "Position": {
+             "sX": "3009,74978638",
+             "sY": "1075,75004577"
            },
            "TabColor": {
              "sColorDM": "#052713",
