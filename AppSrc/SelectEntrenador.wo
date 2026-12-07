@@ -1,9 +1,9 @@
 ﻿// C:\DataFlex Projects\FutbolWebApp\AppSrc\SelectEntrenador.wo
 // Seleccionar Entrenador
-//
 
 Use cWebView.pkg
 Use cWebList.pkg
+Use cWebCombo.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebColumnButton.pkg
@@ -23,18 +23,133 @@ Object oSelectEntrenador is a cWebView
     Set piMaxWidth to 1024
 
     Object oliga_DD is a cligaDataDictionary
-    End_Object 
+    End_Object
 
     Object oequipo_DD is a cequipoDataDictionary
         Set DDO_Server to oliga_DD
-    End_Object 
+
+        Procedure OnConstrain
+            String sLigaID
+
+            Forward Send OnConstrain
+
+            WebGet psValue of oFiltroLiga to sLigaID
+            If (sLigaID <> "" and sLigaID <> "TODAS") Begin
+                Constrain equipo.LigaID eq (Integer(sLigaID))
+            End
+        End_Procedure
+    End_Object
 
     Object oentrenador_DD is a centrenadorDataDictionary
         Set DDO_Server to oequipo_DD
-    End_Object 
+
+        Procedure OnConstrain
+            String sEquipoID sNacionalidad
+
+            Forward Send OnConstrain
+
+            WebGet psValue of oFiltroEquipo to sEquipoID
+            If (sEquipoID <> "" and sEquipoID <> "TODOS") Begin
+                Constrain entrenador.EquipoID eq (Integer(sEquipoID))
+            End
+
+            WebGet psValue of oFiltroNacionalidad to sNacionalidad
+            If (sNacionalidad <> "" and sNacionalidad <> "TODAS") Begin
+                Constrain entrenador.Nacionalidad eq sNacionalidad
+            End
+        End_Procedure
+    End_Object
 
     Set Main_DD to oentrenador_DD
     Set Server  to oentrenador_DD
+
+    Object oFiltroLiga is a cWebCombo
+        Set piColumnSpan to 4
+        Set piColumnIndex to 0
+        Set psLabel to "Liga"
+        Set pbServerOnChange to True
+
+        Procedure OnFill
+            Boolean bFound
+            Forward Send OnFill
+
+            Send AddComboItem "TODAS" "Todas las ligas"
+            Clear liga
+            Find gt liga by Index.1
+            Move (Found) to bFound
+            While (bFound)
+                Send AddComboItem (String(liga.ID)) (Trim(liga.Nombre))
+                Find gt liga by Index.1
+                Move (Found) to bFound
+            Loop
+        End_Procedure
+
+        Procedure OnChange String sNewValue String sOldValue
+            Send AplicarFiltros
+        End_Procedure
+    End_Object
+
+    Object oFiltroEquipo is a cWebCombo
+        Set piColumnSpan to 4
+        Set piColumnIndex to 4
+        Set psLabel to "Equipo"
+        Set pbServerOnChange to True
+
+        Procedure OnFill
+            Boolean bFound
+            Forward Send OnFill
+
+            Send AddComboItem "TODOS" "Todos los equipos"
+            Clear equipo
+            Find gt equipo by Index.1
+            Move (Found) to bFound
+            While (bFound)
+                Send AddComboItem (String(equipo.ID)) (Trim(equipo.Nombre))
+                Find gt equipo by Index.1
+                Move (Found) to bFound
+            Loop
+        End_Procedure
+
+        Procedure OnChange String sNewValue String sOldValue
+            Send AplicarFiltros
+        End_Procedure
+    End_Object
+
+    Object oFiltroNacionalidad is a cWebCombo
+        Set piColumnSpan to 4
+        Set piColumnIndex to 8
+        Set psLabel to "Nacionalidad"
+        Set pbServerOnChange to True
+
+        Procedure OnFill
+            Forward Send OnFill
+
+            Send AddComboItem "TODAS" "Todas las nacionalidades"
+            Send AddComboItem "Español" "Español"
+            Send AddComboItem "Argentino" "Argentino"
+            Send AddComboItem "Brasileño" "Brasileño"
+            Send AddComboItem "Francés" "Francés"
+            Send AddComboItem "Inglés" "Inglés"
+            Send AddComboItem "Alemán" "Alemán"
+            Send AddComboItem "Italiano" "Italiano"
+            Send AddComboItem "Portugués" "Portugués"
+            Send AddComboItem "Uruguayo" "Uruguayo"
+            Send AddComboItem "Colombiano" "Colombiano"
+            Send AddComboItem "Neerlandés" "Neerlandés"
+            Send AddComboItem "Belga" "Belga"
+            Send AddComboItem "Polaco" "Polaco"
+            Send AddComboItem "Escocés" "Escocés"
+            Send AddComboItem "Noruego" "Noruego"
+            Send AddComboItem "Húngaro" "Húngaro"
+            Send AddComboItem "Esloveno" "Esloveno"
+            Send AddComboItem "Mozambiqueño" "Mozambiqueño"
+            Send AddComboItem "Egipcio" "Egipcio"
+        End_Procedure
+
+        Procedure OnChange String sNewValue String sOldValue
+            Send AplicarFiltros
+        End_Procedure
+    End_Object
 
     Object oList is a cWebList
         Set piColumnSpan to 0
@@ -44,23 +159,23 @@ Object oSelectEntrenador is a cWebView
         Set pbShowHeader to False
         Set piSortColumn to 0
 
-        Object oentrenadorId is a cWebColumn
-            Entry_Item entrenador.Id
-            Set psCaption to "entrenador.Id"
-            Set piWidth to 100
-        End_Object 
-
         Object oentrenadorNombre is a cWebColumn
             Entry_Item entrenador.Nombre
             Set psCaption to "entrenador.Nombre"
             Set piWidth to 500
-        End_Object 
+        End_Object
+
+        Object oentrenadorNacionalidad is a cWebColumn
+            Entry_Item entrenador.Nacionalidad
+            Set psCaption to "entrenador.Nacionalidad"
+            Set piWidth to 500
+        End_Object
 
         Object oequipoNombre is a cWebColumn
             Entry_Item equipo.Nombre
             Set psCaption to "equipo.Nombre"
             Set piWidth to 500
-        End_Object 
+        End_Object
 
         Object oDetailButton is a cWebColumnButton
             Set psCaption to "btn"
@@ -76,18 +191,22 @@ Object oSelectEntrenador is a cWebView
             Procedure OnClick
                 Send NavigatePath
             End_Procedure
-        End_Object 
+        End_Object
 
         WebRegisterPath ntNavigateForward oZoomEntrenador
 
         Procedure OnRowClick String sRowId
             Send NavigatePath
         End_Procedure
+    End_Object
 
-    End_Object 
+    Procedure AplicarFiltros
+        Send Rebuild_Constraints of oequipo_DD
+        Send Rebuild_Constraints of oentrenador_DD
+        Send FindFromTop of oList
+    End_Procedure
 
     Object oActionGroup is a cWebMenuGroup
-
         Object oSearch is a cWebMenuItem
             Set psCSSClass to "WebPromptMenuItem"
             Set psCaption to "Search"
@@ -95,7 +214,7 @@ Object oSelectEntrenador is a cWebView
             Procedure OnClick
                 Send Search of oList
             End_Procedure
-        End_Object 
+        End_Object
 
         Object oNewButton is a cWebMenuItem
             Set psCSSClass to "WebClearMenuItem"
@@ -110,194 +229,16 @@ Object oSelectEntrenador is a cWebView
             Procedure OnGetNavigateForwardData tWebNavigateData ByRef NavigateData Handle hoToView
                 Move True to NavigateData.bNewRecord
             End_Procedure
-        End_Object 
-    End_Object 
+        End_Object
+    End_Object
 
     Procedure OnNavigateForward tWebNavigateData NavigateData Integer hoInvokingView Integer hoInvokingObject
+        WebSet psValue of oFiltroLiga to "TODAS"
+        WebSet psValue of oFiltroEquipo to "TODOS"
+        WebSet psValue of oFiltroNacionalidad to "TODAS"
+        Send AplicarFiltros
         WebSet pbRender of oNewButton to True
         WebSet pbRender of oDetailButton to True
     End_Procedure
 
 End_Object
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
