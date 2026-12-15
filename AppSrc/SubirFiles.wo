@@ -1,0 +1,107 @@
+﻿Use cWebView.pkg
+Use cWebPanel.pkg
+Use cWebButton.pkg
+Use cWebLabel.pkg
+Use cWebGroup.pkg
+Use cWebFileUploadButton.pkg
+Use cWebDragDropFileHelper.pkg
+
+Object oSubirFiles is a cWebView
+
+    Set piWidth to 800
+    Set psCaption to "Subir PDFs"
+
+    Function ObtainPath String sDir Returns String
+        String sPath
+        Move ("C:\DataFlex Projects\FutbolWebApp\" + sDir) to sPath
+        Function_Return sPath
+    End_Function
+
+    Procedure End_Construct_Object
+        Forward Send End_Construct_Object
+        String sPath
+
+        Get ObtainPath "blanco" to sPath
+        Send RegisterUploadFolder of ghoWebResourceManager sPath
+
+        Get ObtainPath "negro" to sPath
+        Send RegisterUploadFolder of ghoWebResourceManager sPath
+    End_Procedure
+
+    Object oWebMainPanel is a cWebPanel
+        Set piColumnCount to 2
+
+        Object oTitulo is a cWebLabel
+            Set psCaption to "Subida de archivos PDF (carpetas blanco y negro)"
+            Set piColumnSpan to 2
+        End_Object
+
+        Object oBtnSubirBlanco is a cWebFileUploadButton
+            Set psCaption to "Subir PDF a blanco"
+            Set piColumnSpan to 2
+
+            Function OnFileUpload String sFileName BigInt iBytes String sMime Returns String
+                String sExt sFolder sPath
+                Boolean bExiste
+                Move (Lowercase(Right(sFileName, 4))) to sExt
+                If (sExt <> ".pdf") Begin
+                    Send ShowInfoBox "Error: Solo se permiten archivos .pdf" "Error"
+                    Function_Return ""
+                End
+                Get ObtainPath "blanco" to sFolder
+                Move (sFolder + "\" + sFileName) to sPath
+                File_Exist sPath bExiste
+                If (bExiste) Begin
+                    Send ShowInfoBox "Error: Este archivo ya existe en la carpeta de destino." "Error"
+                    Function_Return ""
+                End
+                Function_Return sPath
+            End_Function
+        End_Object
+
+        Object oGrupoBlanco is a cWebGroup
+            Set psCaption to "Arrastrar PDF aquí -> blanco"
+            Set piColumnSpan to 1
+        End_Object
+
+        Object oGrupoNegro is a cWebGroup
+            Set psCaption to "Arrastrar PDF aquí -> negro"
+            Set piColumnSpan to 1
+        End_Object
+
+        Object oFileDropHelper is a cWebDragDropFileHelper
+            Set pbMultiFile to True
+
+            Send RegisterDropTarget oGrupoBlanco C_WebDropOnControl
+            Send RegisterDropTarget oGrupoNegro C_WebDropOnControl
+
+            Function OnFileDrop String sFileName Integer iBytes String sMime Handle hoDropTarget WebDropPosition eDropPosition Returns String
+                String sExt sFolder sPath
+                Boolean bExiste
+                Move (Lowercase(Right(sFileName, 4))) to sExt
+                If (sExt <> ".pdf") Begin
+                    Send ShowInfoBox "Error: Solo se permiten archivos .pdf" "Error"
+                    Function_Return ""
+                End
+                If (hoDropTarget = oGrupoBlanco) Begin
+                    Get ObtainPath "blanco" to sFolder
+                End
+                Else If (hoDropTarget = oGrupoNegro) Begin
+                    Get ObtainPath "negro" to sFolder
+                End
+                Else Begin
+                    Function_Return ""
+                End
+                Move (sFolder + "\" + sFileName) to sPath
+                File_Exist sPath bExiste
+                If (bExiste) Begin
+                    Send ShowInfoBox "Error: Este archivo ya existe en la carpeta de destino." "Error"
+                    Function_Return ""
+                End
+                Function_Return sPath
+            End_Function
+        End_Object
+
+    End_Object
+
+End_Object
