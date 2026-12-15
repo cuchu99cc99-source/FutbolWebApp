@@ -1,0 +1,146 @@
+﻿// C:\DataFlex Projects\FutbolWebApp\AppSrc\SelectJugadorPosicion.wo
+// Seleccionar Posiciones del Jugador
+//
+
+Use cWebView.pkg
+Use cWebPanel.pkg
+Use cWebList.pkg
+Use cWebColumn.pkg
+Use cWebButton.pkg
+
+Use cligaDataDictionary.dd
+Use cequipoDataDictionary.dd
+Use cjugadorDataDictionary.dd
+Use cposicionDataDictionary.dd
+Use cjugadorposicionDataDictionary.dd
+
+Object oSelectJugadorPosicion is a cWebView
+    Set psCaption to "Posiciones del Jugador"
+    Set peWebViewStyle to wvsDrilldown
+    Set peViewType to vtSelect
+    Set piColumnCount to 12
+    Set pbShowCaption to False
+    Set piMaxWidth to 1024
+
+    Object oposicionAll_DD is a cposicionDataDictionary
+    End_Object
+
+    Object oliga_DD is a cligaDataDictionary
+    End_Object
+
+    Object oequipo_DD is a cequipoDataDictionary
+        Set DDO_Server to oliga_DD
+    End_Object
+
+    Object ojugador_DD is a cjugadorDataDictionary
+        Set DDO_Server to oequipo_DD
+    End_Object
+
+    Object oposicion_DD is a cposicionDataDictionary
+    End_Object
+
+    Object ojugadorposicion_DD is a cjugadorposicionDataDictionary
+        Set DDO_Server to ojugador_DD
+        Set DDO_Server to oposicion_DD
+        Set Constrain_File to jugador.File_Number
+    End_Object
+
+    Set Main_DD to ojugador_DD
+    Set Server  to ojugador_DD
+
+    Object oWebMainPanel is a cWebPanel
+        Set piColumnCount to 12
+
+        Object oTodasPosicionesList is a cWebList
+            Set Server to oposicionAll_DD
+            Set piColumnSpan to 5
+            Set piColumnIndex to 0
+            Set piHeight to 300
+            Set pbAutoSearch to True
+
+            Object oTodasNombreCol is a cWebColumn
+                Entry_Item posicion.Nombre
+                Set psCaption to "Todas las Posiciones"
+                Set piWidth to 100
+            End_Object
+        End_Object
+
+        Object oAddBtn is a cWebButton
+            Set piColumnSpan to 2
+            Set piColumnIndex to 5
+            Set psCaption to "Añadir >>"
+
+            Procedure OnClick
+                String sRowId
+                RowID riPos
+                Boolean bHasJugador
+
+                Get HasRecord of ojugador_DD to bHasJugador
+                If (not(bHasJugador)) Procedure_Return
+
+                WebGet psCurrentRowId of oTodasPosicionesList to sRowId
+                If (sRowId = "") Procedure_Return
+
+                Move (DeserializeRowId(sRowId)) to riPos
+                If (IsNullRowId(riPos)) Procedure_Return
+
+                Send Clear of ojugadorposicion_DD
+                Send FindByRowId of oposicion_DD posicion.File_Number riPos
+                Send Request_Save of ojugadorposicion_DD
+
+                Send FindFromTop of oJugadorPosicionesList
+            End_Procedure
+        End_Object
+
+        Object oRemoveBtn is a cWebButton
+            Set piColumnSpan to 2
+            Set piColumnIndex to 5
+            Set psCaption to "<< Borrar"
+
+            Procedure OnClick
+                String sRowId
+                RowID riJugPos
+
+                WebGet psCurrentRowId of oJugadorPosicionesList to sRowId
+                If (sRowId = "") Procedure_Return
+
+                Move (DeserializeRowId(sRowId)) to riJugPos
+                If (IsNullRowId(riJugPos)) Procedure_Return
+
+                Send FindByRowId of ojugadorposicion_DD jugadorposicion.File_Number riJugPos
+                Send Request_Delete of ojugadorposicion_DD
+
+                Send FindFromTop of oJugadorPosicionesList
+            End_Procedure
+        End_Object
+
+        Object oJugadorPosicionesList is a cWebList
+            Set Server to ojugadorposicion_DD
+            Set piColumnSpan to 5
+            Set piColumnIndex to 7
+            Set piHeight to 300
+            Set pbAutoSearch to True
+
+            Object oAsignadaNombreCol is a cWebColumn
+                Entry_Item posicion.Nombre
+                Set psCaption to "Posiciones del Jugador"
+                Set piWidth to 100
+            End_Object
+        End_Object
+    End_Object
+
+    Procedure OnNavigateForward tWebNavigateData NavigateData Integer hoInvokingView Integer hoInvokingObject
+        RowID riJugador
+
+        If (NavigateData.sRowId <> "") Begin
+            Move (DeserializeRowId(NavigateData.sRowId)) to riJugador
+            If (not(IsNullRowId(riJugador))) Begin
+                Send FindByRowId of ojugador_DD jugador.File_Number riJugador
+            End
+        End
+
+        Send FindFromTop of oTodasPosicionesList
+        Send FindFromTop of oJugadorPosicionesList
+    End_Procedure
+
+End_Object

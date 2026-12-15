@@ -1,4 +1,11 @@
-Use cWebResourceManager.pkg
+﻿Use cWebResourceManager.pkg
 
 Object oWebResourceManager is a cWebResourceManager
+
+    Procedure OnCreate
+        Forward Send OnCreate
+        Send RegisterUploadFolder "C:\DataFlex Projects\FutbolWebApp\blanco"
+        Send RegisterUploadFolder "C:\DataFlex Projects\FutbolWebApp\negro"
+    End_Procedure
+
 End_Object
